@@ -1,17 +1,17 @@
 ---
 title: "Bộ cờ vua in 3D và cắt laser"
-description: "Bộ cờ vua tùy chỉnh được phát triển qua mô hình hóa 3D, in thử lặp nhiều vòng và chế tạo bằng cắt laser."
+description: "Bộ cờ vua tự thiết kế: dựng mô hình 3D, in thử nhiều lần rồi cắt laser bàn cờ."
 date: "2024-02-01"
 ---
 
-Tôi đã thiết kế và chế tạo một bộ cờ vua tùy chỉnh từ tháng 10/2023 đến tháng 2/2024, kết hợp mô hình hóa kỹ thuật số với các phương pháp sản xuất cộng (additive) và sản xuất trừ (subtractive).
+Từ tháng 10/2023 đến tháng 2/2024, tôi tự thiết kế và làm một bộ cờ vua hoàn chỉnh, quân cờ in 3D còn bàn cờ cắt bằng laser.
 
-## Quy trình
+## Quá trình thực hiện
 
-- Mô hình hóa các quân cờ tùy chỉnh bằng Shapr3D và Blender.
-- Chế tạo và thử nghiệm các nguyên mẫu bằng in 3D.
-- Thiết kế bàn cờ mang dấu ấn cá nhân trong Inkscape và chế tạo bằng máy cắt laser.
-- Tinh chỉnh hình học và thông số in để cải thiện độ chính xác kích thước và độ ổn định kết cấu.
+- Dựng mô hình các quân cờ theo thiết kế riêng trên Shapr3D và Blender.
+- In 3D các bản mẫu để thử nghiệm.
+- Thiết kế bàn cờ mang dấu ấn cá nhân trên Inkscape rồi cắt bằng laser.
+- Chỉnh lại hình dáng quân cờ và thông số in để kích thước chính xác hơn, kết cấu vững hơn.
 
 ## Công cụ
 

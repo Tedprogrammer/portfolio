@@ -97,7 +97,6 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   const t = getDictionary(lang);
   const dateFormatter = new Intl.DateTimeFormat(intlLocales[lang], {
-    day: "numeric",
     month: "long",
     year: "numeric",
     timeZone: "UTC",

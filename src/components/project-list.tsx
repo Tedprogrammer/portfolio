@@ -1,81 +1,132 @@
-import Link from "next/link";
-import { ViewTransition } from "react";
+import type { CSSProperties } from "react";
+import { ProjectIndex } from "@/components/project-index";
+import type { Dictionary } from "@/lib/dictionaries";
 import { intlLocales, type Locale, localePath } from "@/lib/i18n";
+import { projectFigures } from "@/lib/project-figures";
 import { type ProjectSummary, projectAssetUrl } from "@/lib/projects";
+import { sources } from "@/lib/skills";
+
+/** The skill graph's short names, for titles too long for the list. */
+function shortName(slug: string, lang: Locale) {
+  return Object.values(sources).find(
+    (source) => "slug" in source && source.slug === slug,
+  )?.name[lang];
+}
+
+/** A drawing's part names, bottom first; a part can span several layers. */
+function partNames(slug: string, lang: Locale) {
+  const layers = projectFigures[slug]?.layers ?? [];
+  return [...new Set(layers.map(({ name }) => name[lang]))];
+}
+
+/** Every drawing once; the list and the full-screen view reuse them by id. */
+function FigureDefinitions() {
+  return (
+    <svg aria-hidden="true" className="absolute size-0">
+      <defs>
+        {Object.entries(projectFigures).map(
+          ([slug, { layers, clips, scale = 1 }]) => {
+            const height = Math.max(...layers.map(({ lift }) => lift));
+            const parts = partNames(slug, "en");
+            return (
+              <g
+                className="figure-stack"
+                id={`figure-${slug}`}
+                key={slug}
+                style={{ "--height": `${height / 2 + 30}px` } as CSSProperties}
+              >
+                {clips?.map(({ id, d }) => (
+                  <clipPath id={id} key={id}>
+                    <path d={d} />
+                  </clipPath>
+                ))}
+                {layers.map(
+                  ({ name, lift, slide = 0, scroll, shapes }, index) => (
+                    <g
+                      className="figure-layer"
+                      // biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing; layers never move.
+                      key={index}
+                      style={
+                        {
+                          "--lift": `${-lift}px`,
+                          "--slide": `${slide}px`,
+                          opacity: `var(--part-${parts.indexOf(name.en)}, 1)`,
+                        } as CSSProperties
+                      }
+                    >
+                      <g
+                        clipPath={
+                          scroll?.clip ? `url(#${scroll.clip})` : undefined
+                        }
+                        transform={`scale(${scale})`}
+                      >
+                        <g
+                          className={scroll && "figure-scroll"}
+                          style={
+                            scroll &&
+                            ({ "--scroll": `${-scroll.by}px` } as CSSProperties)
+                          }
+                        >
+                          {shapes.map(({ d, tone, clip }, shape) => (
+                            <path
+                              className={`fig-${tone}`}
+                              clipPath={clip ? `url(#${clip})` : undefined}
+                              d={d}
+                              // biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing; shapes never move.
+                              key={shape}
+                            />
+                          ))}
+                        </g>
+                      </g>
+                    </g>
+                  ),
+                )}
+              </g>
+            );
+          },
+        )}
+      </defs>
+    </svg>
+  );
+}
 
 export function ProjectList({
-  emptyLabel,
+  labels,
   lang,
   projects,
 }: {
-  emptyLabel: string;
+  labels: Dictionary["projects"];
   lang: Locale;
   projects: ProjectSummary[];
 }) {
   if (projects.length === 0) {
-    return <p className="text-muted">{emptyLabel}</p>;
+    return <p className="text-center text-muted">{labels.empty}</p>;
   }
 
   const dateFormatter = new Intl.DateTimeFormat(intlLocales[lang], {
-    day: "numeric",
     month: "long",
     year: "numeric",
     timeZone: "UTC",
   });
 
   return (
-    <div className="columns-1 gap-10 sm:columns-2">
-      {projects.map((project) => (
-        <div
-          className="group mb-10 inline-block w-full break-inside-avoid"
-          key={project.slug}
-        >
-          <Link
-            className="block overflow-hidden rounded-2xl border border-border bg-background outline-none transition-[border-color,box-shadow] duration-200 hover:border-accent/40 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-4 focus-visible:ring-offset-background"
-            href={localePath(lang, `/projects/${project.slug}`)}
-          >
-            {project.cover && (
-              <ViewTransition
-                default="none"
-                name={`project-cover-${project.slug}`}
-                share="project-cover"
-              >
-                {/* Project images are authored content with dimensions that vary by project. */}
-                {/* biome-ignore lint/performance/noImgElement: Covers may be local or remote authored media. */}
-                <img
-                  alt={project.coverAlt ?? ""}
-                  className="h-auto w-full rounded-2xl outline outline-1 -outline-offset-1 outline-foreground/10 transition-transform duration-200 group-hover:scale-[1.01]"
-                  loading="lazy"
-                  src={projectAssetUrl(project.slug, project.cover)}
-                />
-              </ViewTransition>
-            )}
-            <div className="p-6">
-              <time className="text-sm text-subtle" dateTime={project.date}>
-                {dateFormatter.format(new Date(project.date))}
-              </time>
-              {project.cover || project.hero ? (
-                <h3 className="mt-2 text-xl font-bold leading-tight tracking-tight text-foreground text-balance">
-                  {project.title}
-                </h3>
-              ) : (
-                <ViewTransition
-                  default="none"
-                  name={`project-title-${project.slug}`}
-                  share="project-title"
-                >
-                  <h3 className="mt-2 text-xl font-bold leading-tight tracking-tight text-foreground text-balance">
-                    {project.title}
-                  </h3>
-                </ViewTransition>
-              )}
-              <p className="mt-3 leading-7 text-muted text-pretty">
-                {project.description}
-              </p>
-            </div>
-          </Link>
-        </div>
-      ))}
-    </div>
+    <>
+      <FigureDefinitions />
+      <ProjectIndex
+        labels={labels}
+        projects={projects.map((project) => ({
+          slug: project.slug,
+          href: localePath(lang, `/projects/${project.slug}`),
+          title: project.title,
+          name: shortName(project.slug, lang) ?? project.title,
+          description: project.description,
+          date: dateFormatter.format(new Date(project.date)),
+          year: project.date.slice(0, 4),
+          cover: project.cover && projectAssetUrl(project.slug, project.cover),
+          coverAlt: project.coverAlt ?? "",
+          parts: partNames(project.slug, lang),
+        }))}
+      />
+    </>
   );
 }
