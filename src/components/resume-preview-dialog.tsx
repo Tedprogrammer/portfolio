@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import type { Dictionary } from "@/lib/dictionaries";
+// Imported so its URL changes with the picture; a fixed URL keeps showing the old one from cache.
+import resumePreview from "../../public/assets/luong-hieu-trinh-resume.pdf.png";
 
 const resumePath = "/assets/luong-hieu-trinh-resume.pdf";
 
@@ -151,10 +153,8 @@ export function ResumePreviewDialog({
             <Image
               alt={labels.previewAlt}
               className="block h-auto w-full rounded-lg bg-white shadow-lg shadow-black/10 outline-1 -outline-offset-1 outline-black/10 transition-transform group-active:scale-[0.99]"
-              height={1600}
               sizes="(min-width: 768px) 48rem, calc(100vw - 3.5rem)"
-              src="/assets/luong-hieu-trinh-resume.pdf.png"
-              width={1236}
+              src={resumePreview}
             />
           </a>
         </div>

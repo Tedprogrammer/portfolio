@@ -1,76 +1,76 @@
 ---
 title: "Hộp chia thuốc thông minh"
-description: "Thiết bị nhắc uống thuốc dùng ESP32, kết hợp hộp chia thuốc bảy ngày, lập lịch theo thời gian thực và nhắc nhở đồng thời bằng hình ảnh và âm thanh."
+description: "Thiết bị nhắc uống thuốc dùng ESP32: hộp chia thuốc bảy ngày, hẹn giờ theo đồng hồ thời gian thực, nhắc bằng cả đèn và âm thanh."
 date: "2026-05-14"
 cover: "https://raw.githubusercontent.com/Tedprogrammer/smart_pill_dispenser/da188f07ac50476c572e933633502aa4873d5466/images/lcd_test.jpg"
-coverAlt: "Hình ảnh mạch LCD đấu dây trên breadboard"
+coverAlt: "Màn hình LCD nối dây trên breadboard"
 ---
 
-Việc nhớ uống thuốc thường dễ bị xem là hiển nhiên. Tuy nhiên, với người lớn tuổi mắc chứng sa sút trí tuệ, một lời nhắc bị bỏ lỡ hoặc một ký ức không chắc chắn có thể dẫn đến việc quên liều hoặc uống cùng một loại thuốc hai lần. Tôi đã xây dựng Smart Pill Dispenser như một thiết bị nhắc nhở vật lý: hiển thị rõ ngày hiện tại, thu hút sự chú ý khi đến giờ uống thuốc và chờ người dùng xác nhận đã uống.
+Nhớ uống thuốc nghe có vẻ đơn giản. Nhưng với người lớn tuổi bị sa sút trí tuệ, chỉ cần lỡ một lần nhắc hoặc không nhớ rõ mình đã uống chưa là có thể bỏ liều, hoặc uống trùng một loại thuốc hai lần. Vì vậy tôi làm Smart Pill Dispenser, một thiết bị đặt ngay trước mắt người dùng: chỉ đúng ngăn thuốc của hôm nay, báo khi đến giờ uống và chờ người dùng xác nhận là đã uống.
 
-Dự án gộp thiết kế cơ khí, sản xuất cộng (in 3D), điện tử và phần mềm nhúng vào một nguyên mẫu duy nhất. Toàn bộ tệp thiết kế, firmware, các bài kiểm tra linh kiện và mô phỏng Wokwi đều có trong [kho GitHub Smart Pill Dispenser](https://github.com/Tedprogrammer/smart_pill_dispenser).
+Dự án gói gọn thiết kế cơ khí, in 3D, điện tử và lập trình nhúng trong một bản mẫu. Toàn bộ file thiết kế, firmware, code kiểm tra linh kiện và mô phỏng Wokwi đều có trên [GitHub của dự án](https://github.com/Tedprogrammer/smart_pill_dispenser).
 
-## Thiết kế hộp chia thuốc xoay quanh một tuần
+## Mỗi ngày một ngăn thuốc
 
-Tôi bắt đầu từ chính vật mà người dùng sẽ cầm trên tay: một hộp chia thuốc hình tròn được chia thành bảy ngăn hướng tâm. Mỗi ngày có một ngăn riêng giúp thao tác trở nên trực tiếp. Khi có lời nhắc, một trong bảy đèn LED sẽ chỉ vào ngày tương ứng, thay vì bắt người dùng đọc menu hay nhớ xem thuốc được cất ở đâu.
+Tôi bắt đầu từ thứ người dùng sẽ cầm trên tay: một chiếc hộp tròn chia thành bảy ngăn như những miếng bánh. Mỗi ngày có một ngăn riêng nên cách dùng rất trực quan. Đến giờ uống thuốc, một trong bảy đèn LED sẽ sáng ở đúng ngăn của ngày hôm đó, người dùng không phải đọc menu hay cố nhớ thuốc để ở đâu.
 
-Vỏ hộp được mô hình hóa thành một cụm lắp ráp nhiều chi tiết trong SolidWorks. Hình cắt cho phép tôi kiểm tra hình học của các ngăn thuốc và khoang bên dưới dành cho việc tích hợp điện tử sau này, trước khi quyết định in. Kho mã nguồn có sẵn [tệp SolidWorks gốc và cụm lắp ráp STEP có thể dùng trên nhiều phần mềm](https://github.com/Tedprogrammer/smart_pill_dispenser/tree/da188f07ac50476c572e933633502aa4873d5466/CAD/solidworks).
+Phần vỏ được dựng trên SolidWorks thành một cụm gồm nhiều chi tiết. Nhờ hình cắt, tôi kiểm tra được hình dạng các ngăn và khoang trống bên dưới, nơi sẽ đặt mạch điện, trước khi đem in. Trên GitHub có sẵn [file SolidWorks gốc và file lắp ráp STEP để mở bằng phần mềm khác](https://github.com/Tedprogrammer/smart_pill_dispenser/tree/da188f07ac50476c572e933633502aa4873d5466/CAD/solidworks).
 
-[![Ảnh dựng SolidWorks của hộp chia thuốc hình tròn bảy ngăn](https://raw.githubusercontent.com/Tedprogrammer/smart_pill_dispenser/da188f07ac50476c572e933633502aa4873d5466/CAD/renders/assembly_1.png)](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/CAD/renders/assembly_1.png)
+[![Ảnh render SolidWorks của hộp chia thuốc hình tròn bảy ngăn](https://raw.githubusercontent.com/Tedprogrammer/smart_pill_dispenser/da188f07ac50476c572e933633502aa4873d5466/CAD/renders/assembly_1.png)](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/CAD/renders/assembly_1.png)
 
-**Ảnh dựng cụm lắp ráp.** Bảy ngăn hình cái nêm sắp xếp cả tuần quanh tâm của vỏ hộp.
+**Ảnh render bản lắp ráp.** Bảy ngăn hình nêm xếp quanh tâm hộp, đủ cho một tuần.
 
-[![Hình cắt cho thấy các ngăn thuốc phía trên khoang vỏ bên dưới](https://raw.githubusercontent.com/Tedprogrammer/smart_pill_dispenser/da188f07ac50476c572e933633502aa4873d5466/CAD/renders/section_view.png)](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/CAD/renders/section_view.png)
+[![Hình cắt cho thấy các ngăn thuốc nằm trên khoang trống của vỏ hộp](https://raw.githubusercontent.com/Tedprogrammer/smart_pill_dispenser/da188f07ac50476c572e933633502aa4873d5466/CAD/renders/section_view.png)](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/CAD/renders/section_view.png)
 
-**Hình cắt.** Việc tách khay thuốc khỏi khoang bên dưới mở ra hướng đặt bộ điều khiển, hệ thống nguồn và dây dẫn vào bên trong ở bản lắp ráp cuối cùng.
+**Hình cắt.** Khay thuốc tách riêng khỏi khoang bên dưới, chừa chỗ cho mạch điều khiển, nguồn và dây điện ở bản hoàn chỉnh.
 
-Bản vỏ in đầu tiên biến mô hình CAD thành thứ tôi có thể cầm lên đánh giá bằng tay. Nó xác nhận bố cục hướng tâm và làm lộ ra những câu hỏi thực tế chỉ xuất hiện ở nguyên mẫu vật lý, chẳng hạn như khả năng đọc nhãn, việc tiếp cận từng ngăn và không gian dành cho việc tích hợp.
+Khi in xong chiếc vỏ đầu tiên, tôi mới thực sự cầm được thiết kế trên tay để đánh giá. Cách chia ngăn theo hình tròn hoạt động đúng như dự tính, nhưng cũng lộ ra những vấn đề chỉ bản mẫu thật mới cho thấy: nhãn có dễ đọc không, lấy thuốc ở từng ngăn có tiện không, và còn đủ chỗ cho mạch điện không.
 
-[![Hộp chia thuốc in 3D đầu tiên màu tím với các ngăn có nhãn theo thứ trong tuần](https://raw.githubusercontent.com/Tedprogrammer/smart_pill_dispenser/da188f07ac50476c572e933633502aa4873d5466/images/3d_printed_v1.jpg)](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/images/3d_printed_v1.jpg)
+[![Hộp chia thuốc in 3D đầu tiên, màu tím, mỗi ngăn ghi một thứ trong tuần](https://raw.githubusercontent.com/Tedprogrammer/smart_pill_dispenser/da188f07ac50476c572e933633502aa4873d5466/images/3d_printed_v1.jpg)](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/images/3d_printed_v1.jpg)
 
-**Bản in đầu tiên.** Các nhãn thứ trong tuần gắn bảy ngõ ra của firmware với hộp chia thuốc thực tế.
+**Bản in đầu tiên.** Mỗi nhãn thứ trong tuần ứng với một trong bảy ngõ ra của firmware.
 
-## Xây dựng hệ thống nhắc nhở
+## Phần mạch nhắc uống thuốc
 
-Một vi điều khiển ESP32 điều phối toàn bộ nguyên mẫu. Module đồng hồ thời gian thực DS1302 cung cấp ngày và giờ, màn hình LCD 16x2 giao tiếp I2C hiển thị trạng thái hiện tại, bảy đèn LED chỉ ra ngăn đang được nhắc và một còi buzzer thụ động bổ sung tín hiệu âm thanh. Một nút nhấn cho người dùng đúng một thao tác rõ ràng: xác nhận đã uống thuốc và tắt lời nhắc.
+ESP32 điều khiển toàn bộ bản mẫu. Đồng hồ thời gian thực DS1302 cho biết ngày giờ, màn hình LCD 16x2 (I2C) hiển thị trạng thái, bảy đèn LED chỉ ngăn thuốc cần mở, còn buzzer thụ động phát âm thanh nhắc. Người dùng chỉ cần làm một việc: nhấn nút để xác nhận đã uống thuốc và tắt chuông.
 
-Tôi gán chức năng cho từng thiết bị ngoại vi trước khi tích hợp, để LCD, đồng hồ, bảy đèn báo, còi và nút nhấn có thể cùng hoạt động trên ESP32. [Sơ đồ chân](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/hardware/pin_mapping.md) thu được giữ phần quy ước phần cứng ngay cạnh firmware.
+Tôi phân chân cho từng linh kiện trước khi ghép mạch, để LCD, đồng hồ, bảy đèn LED, buzzer và nút nhấn dùng chung ESP32 mà không xung đột. [Bảng phân chân](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/hardware/pin_mapping.md) được lưu cùng chỗ với firmware để tiện đối chiếu.
 
-[![Sơ đồ đấu dây hệ thống cho ESP32, bảy đèn LED, LCD, còi, nút nhấn và đồng hồ thời gian thực](https://raw.githubusercontent.com/Tedprogrammer/smart_pill_dispenser/da188f07ac50476c572e933633502aa4873d5466/images/system_wiring_diagram.png)](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/images/system_wiring_diagram.png)
+[![Sơ đồ nối dây ESP32 với bảy đèn LED, LCD, buzzer, nút nhấn và đồng hồ thời gian thực](https://raw.githubusercontent.com/Tedprogrammer/smart_pill_dispenser/da188f07ac50476c572e933633502aa4873d5466/images/system_wiring_diagram.png)](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/images/system_wiring_diagram.png)
 
-**Kế hoạch đấu dây hệ thống.** Sơ đồ tập hợp các ngõ vào và ngõ ra quanh ESP32 trước khi tích hợp vào vỏ hộp.
+**Sơ đồ nối dây.** Toàn bộ ngõ vào và ngõ ra quanh ESP32, trước khi lắp vào vỏ hộp.
 
-Thay vì đấu dây toàn bộ hệ thống cùng lúc, tôi đưa từng hệ thống con vào hoạt động lần lượt: nguồn USB, đèn LED, còi, nút nhấn, đồng hồ thời gian thực và cuối cùng là LCD. Các sketch Arduino nhỏ trong [bộ kiểm tra linh kiện](https://github.com/Tedprogrammer/smart_pill_dispenser/tree/da188f07ac50476c572e933633502aa4873d5466/firmware/component_tests) giúp cô lập lỗi dễ hơn so với việc gỡ lỗi cả hệ thống như một mạch duy nhất.
+Thay vì nối hết dây cùng một lúc, tôi cho chạy từng phần: nguồn USB, đèn LED, buzzer, nút nhấn, đồng hồ thời gian thực và cuối cùng là LCD. Mỗi phần có một sketch Arduino nhỏ trong [bộ code kiểm tra linh kiện](https://github.com/Tedprogrammer/smart_pill_dispenser/tree/da188f07ac50476c572e933633502aa4873d5466/firmware/component_tests), nên khi có lỗi thì dễ tìm ra nguyên nhân hơn nhiều so với dò trên cả mạch.
 
-[![Nguyên mẫu ESP32 trên breadboard với màn hình LCD và một hàng bảy đèn LED](https://raw.githubusercontent.com/Tedprogrammer/smart_pill_dispenser/da188f07ac50476c572e933633502aa4873d5466/images/breadboard_setup.jpg)](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/images/breadboard_setup.jpg)
+[![Bản mẫu ESP32 trên breadboard với màn hình LCD và một hàng bảy đèn LED](https://raw.githubusercontent.com/Tedprogrammer/smart_pill_dispenser/da188f07ac50476c572e933633502aa4873d5466/images/breadboard_setup.jpg)](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/images/breadboard_setup.jpg)
 
-**Tích hợp trên breadboard.** Bộ điều khiển, màn hình và các đèn báo ngày cùng nằm trên một nguyên mẫu để bàn trước khi được đóng gói vào vỏ hộp.
+**Ghép mạch trên breadboard.** ESP32, màn hình và các đèn báo ngày chạy chung trên bàn trước khi đưa vào vỏ hộp.
 
-[![Bài kiểm tra LCD hiển thị dòng chữ sẵn sàng hệ thống bên cạnh breadboard ESP32](https://raw.githubusercontent.com/Tedprogrammer/smart_pill_dispenser/da188f07ac50476c572e933633502aa4873d5466/images/lcd_test.jpg)](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/images/lcd_test.jpg)
+[![Màn hình LCD hiện dòng chữ báo hệ thống sẵn sàng, bên cạnh ESP32 trên breadboard](https://raw.githubusercontent.com/Tedprogrammer/smart_pill_dispenser/da188f07ac50476c572e933633502aa4873d5466/images/lcd_test.jpg)](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/images/lcd_test.jpg)
 
-**Kiểm tra màn hình.** Một sketch riêng kiểm chứng độc lập giao tiếp I2C và giao diện trạng thái hai dòng.
+**Kiểm tra màn hình.** Một sketch riêng để thử giao tiếp I2C và phần hiển thị trạng thái hai dòng.
 
-[![Một đèn LED ngày sáng lên khi kiểm tra các ngõ ra nhắc nhở của ESP32](https://raw.githubusercontent.com/Tedprogrammer/smart_pill_dispenser/da188f07ac50476c572e933633502aa4873d5466/images/led_test.jpg)](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/images/led_test.jpg)
+[![Một đèn LED báo ngày sáng lên khi kiểm tra các ngõ ra của ESP32](https://raw.githubusercontent.com/Tedprogrammer/smart_pill_dispenser/da188f07ac50476c572e933633502aa4873d5466/images/led_test.jpg)](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/images/led_test.jpg)
 
-**Kiểm tra đèn báo.** Việc chạy thử từng ngõ ra riêng biệt đã xác minh ánh xạ giữa firmware và bảy ngày vật lý.
+**Kiểm tra đèn LED.** Bật thử từng ngõ ra để chắc chắn mỗi đèn khớp đúng với ngày của nó.
 
-## Biến lịch trình thành một tương tác rõ ràng
+## Từ lịch uống thuốc đến lời nhắc
 
-[Firmware ESP32 chính](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/firmware/system_code_v1/smart_pill_dispenser.ino) mô hình hóa ba liều mỗi ngày: sáng, trưa và tối. Mỗi mục gồm giờ, nhãn và số viên thuốc. Vòng lặp điều khiển đọc đồng hồ, đối chiếu ngày và phút hiện tại với lịch trình đó, đồng thời theo dõi những liều đã được xác nhận.
+[Firmware chính cho ESP32](https://github.com/Tedprogrammer/smart_pill_dispenser/blob/da188f07ac50476c572e933633502aa4873d5466/firmware/system_code_v1/smart_pill_dispenser.ino) đặt lịch ba liều mỗi ngày: sáng, trưa và tối. Mỗi liều gồm giờ uống, tên và số viên. Chương trình liên tục đọc đồng hồ, so ngày giờ hiện tại với lịch và ghi nhớ liều nào đã được xác nhận.
 
-Đến giờ đã đặt, tương tác diễn ra qua bốn trạng thái:
+Đến giờ uống thuốc, thiết bị chạy qua bốn bước:
 
-1. LCD hiển thị liều thuốc và số viên.
-2. Đèn LED của ngày hiện tại trong tuần sáng lên ngay lập tức.
-3. Sau một khoảng ngắn chỉ có tín hiệu hình ảnh, còi bắt đầu kêu ngắt quãng cho đến khi lời nhắc được xác nhận.
-4. Nhấn nút sẽ tắt cả hai ngõ ra và đánh dấu liều đó là đã uống trong phiên hiện tại.
+1. LCD hiện tên liều và số viên thuốc.
+2. Đèn LED của ngày hôm đó sáng ngay lập tức.
+3. Sau một lúc chỉ nhắc bằng đèn và màn hình, buzzer bắt đầu kêu từng hồi cho đến khi người dùng xác nhận.
+4. Khi nhấn nút, đèn và chuông cùng tắt, liều đó được ghi là đã uống trong phiên hiện tại.
 
-Phần còi và việc làm mới màn hình dùng cách tính thời gian dựa trên `millis()` thay vì các lệnh delay chặn kéo dài. Nhờ vậy bộ điều khiển vẫn tiếp tục kiểm tra nút nhấn và cập nhật giao diện trong lúc báo thức đang chạy. Tôi cũng tạo một [bản demo rút gọn 20 giây](https://github.com/Tedprogrammer/smart_pill_dispenser/tree/da188f07ac50476c572e933633502aa4873d5466/prototype_demo) để kiểm tra trọn vẹn hành trình đếm ngược, báo thức và xác nhận mà không phải chờ đến giờ uống thuốc thật.
+Buzzer và màn hình được hẹn giờ bằng `millis()` thay vì dùng các lệnh `delay` dài làm chương trình phải dừng chờ. Nhờ vậy, ESP32 vẫn đọc được nút nhấn và cập nhật màn hình trong lúc chuông đang kêu. Tôi cũng làm một [bản demo rút gọn 20 giây](https://github.com/Tedprogrammer/smart_pill_dispenser/tree/da188f07ac50476c572e933633502aa4873d5466/prototype_demo) để thử trọn quá trình đếm ngược, báo giờ và xác nhận mà không phải chờ đến giờ uống thuốc thật.
 
-## Nguyên mẫu đã chứng minh điều gì
+## Kết quả
 
-Dự án đạt được một nguyên mẫu tương tác hoạt động được, gồm hộp chia thuốc in 3D, mạch điện tử trên breadboard, các sketch kiểm tra từng linh kiện và firmware nhắc nhở đã tích hợp. Nó cho thấy một sự kiện theo lịch có thể chọn đúng ngày, hiển thị liều thuốc trên LCD, thu hút sự chú ý bằng ánh sáng và âm thanh, đồng thời ghi nhận việc xác nhận bằng nút nhấn.
+Dự án đã có một bản mẫu chạy được, gồm hộp chia thuốc in 3D, mạch trên breadboard, code kiểm tra từng linh kiện và firmware nhắc uống thuốc đã ghép chung các phần. Đến giờ hẹn, thiết bị chọn đúng ngày, hiện liều thuốc trên LCD, nhắc bằng đèn và âm thanh, rồi ghi nhận khi người dùng nhấn nút.
 
-Dự án cũng xác định các ưu tiên kỹ thuật tiếp theo. Hiện tại, bản ghi xác nhận chỉ nằm trong RAM, nên cần lưu trữ bền vững để thiết bị giữ được lịch sử uống thuốc sau khi khởi động lại. Lịch trình đang được biên dịch cứng vào firmware và cần trở nên có thể cấu hình. Để tích hợp hoàn chỉnh, vẫn cần đóng gói mạch điện tử và phần cứng sạc pin dự kiến vào bên trong vỏ hộp, sau đó kiểm chứng khả năng sử dụng và độ tin cậy trên thiết bị đã lắp ráp.
+Bản mẫu cũng cho thấy những việc cần làm tiếp. Hiện tại lịch sử xác nhận chỉ nằm trong RAM, nên cần thêm bộ nhớ lưu trữ để không bị mất khi khởi động lại. Lịch uống thuốc đang được viết cứng trong firmware và cần cho phép người dùng tự chỉnh. Ngoài ra, tôi còn phải đưa mạch điện cùng phần sạc pin dự kiến vào trong vỏ hộp, rồi kiểm tra xem thiết bị hoàn chỉnh có dễ dùng và ổn định không.
 
-Kết quả quan trọng nhất là một lộ trình có thể lặp lại, đi từ nhu cầu của con người đến một tương tác vật lý: sắp xếp thuốc theo ngày, làm cho hành động tiếp theo hiển nhiên và xác nhận rằng lời nhắc đã được xử lý. [Khám phá toàn bộ mã nguồn, CAD và tài liệu trên GitHub](https://github.com/Tedprogrammer/smart_pill_dispenser).
+Điều giá trị nhất tôi rút ra là một cách làm có thể áp dụng lại cho dự án khác, đi từ nhu cầu của con người đến một thiết bị thật: chia thuốc theo ngày, cho người dùng biết rõ phải làm gì tiếp theo và xác nhận là việc đó đã xong. [Xem toàn bộ code, CAD và tài liệu trên GitHub](https://github.com/Tedprogrammer/smart_pill_dispenser).

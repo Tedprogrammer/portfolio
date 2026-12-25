@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
 :root {
+  /* White by default; .theme-black flips a section. Same for every visitor. */
   color-scheme: light;
   --background: oklch(1 0 0);
-  --surface: oklch(0.97 0 0);
-  --surface-raised: oklch(1 0 0);
-  --foreground: oklch(0 0 0);
-  --muted: oklch(0.44 0 0);
-  --subtle: oklch(0.6 0 0);
+  --surface: oklch(0.965 0 0);
+  --surface-raised: oklch(0.965 0 0);
+  --foreground: oklch(0.13 0 0);
+  --muted: oklch(0.4 0 0);
+  --subtle: oklch(0.5 0 0);
   --border: oklch(0.87 0 0);
   --accent: oklch(0.491 0.27 292.581);
   --accent-hover: oklch(0.432 0.232 292.759);
@@ -15,6 +16,20 @@
   --accent-solid-hover: oklch(0.491 0.27 292.581);
   --accent-foreground: oklch(1 0 0);
   --focus: oklch(0.606 0.25 292.717);
+}
+
+.theme-black {
+  color-scheme: dark;
+  --background: oklch(0 0 0);
+  --surface: oklch(0.16 0 0);
+  --surface-raised: oklch(0.2 0 0);
+  --foreground: oklch(1 0 0);
+  --muted: oklch(0.78 0 0);
+  --subtle: oklch(0.68 0 0);
+  --border: oklch(0.32 0 0);
+  --accent: oklch(0.74 0.16 293);
+  --accent-hover: oklch(0.83 0.1 293);
+  --focus: oklch(0.74 0.16 293);
 }
 
 @theme inline {
@@ -33,24 +48,6 @@
   --color-focus: var(--focus);
   --font-sans: var(--font-body);
   --font-mono: var(--font-ibm-plex-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --background: oklch(0 0 0);
-    --surface: oklch(0.12 0 0);
-    --surface-raised: oklch(0.17 0 0);
-    --foreground: oklch(1 0 0);
-    --muted: oklch(0.72 0 0);
-    --subtle: oklch(0.56 0 0);
-    --border: oklch(0.28 0 0);
-    --accent: oklch(0.702 0.183 293.541);
-    --accent-hover: oklch(0.811 0.111 293.571);
-    --accent-solid: oklch(0.541 0.281 293.009);
-    --accent-solid-hover: oklch(0.606 0.25 292.717);
-    --focus: oklch(0.702 0.183 293.541);
-  }
 }
 
 body {
@@ -113,6 +110,51 @@ html[data-boot-complete="true"] .boot-sequence {
   display: inline-block;
 }
 
+/* Where the homepage photo sits beside the name, from lg up: its width, and its
+   distance from the middle of the page. The menu bar name lines up with it. */
+:root {
+  --photo-size: 7rem;
+  --photo-offset: 23.5rem;
+}
+
+@media (width >= 80rem) {
+  :root {
+    --photo-size: min(19.5rem, calc(50vw - 25.5rem));
+  }
+}
+
+@media (width >= 92.5rem) {
+  :root {
+    --photo-offset: 25.5rem;
+  }
+}
+
+@media (width >= 100rem) {
+  :root {
+    --photo-offset: 27rem;
+  }
+}
+
+/* The one column every section and the menu share, so headlines and content
+   start and end on the same two lines at every window size. */
+@utility page-column {
+  width: 100%;
+  max-width: 77rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* How far the shockwave has opened the intro screen. */
+@property --boot-open {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: -1000px;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .boot-sequence {
     position: fixed;
@@ -120,114 +162,149 @@ html[data-boot-complete="true"] .boot-sequence {
     z-index: 100;
     display: block;
     pointer-events: none;
-    background: oklch(0 0 0);
-    animation: boot-sequence-exit 264ms cubic-bezier(0.22, 1, 0.36, 1) 1418ms
-      forwards;
+    /* One gradient draws the rings and the hole behind them: a mask stutters.
+       Hard edges, no glow. */
+    background: radial-gradient(
+      circle at 50% 50svh,
+      transparent var(--boot-open),
+      oklch(1 0 0) calc(var(--boot-open) + 1px) calc(var(--boot-open) + 0.6rem),
+      oklch(0 0 0) calc(var(--boot-open) + 0.65rem)
+        calc(var(--boot-open) + 1.4rem),
+      oklch(0.541 0.281 293.009) calc(var(--boot-open) + 1.45rem)
+        calc(var(--boot-open) + 4.5rem),
+      oklch(0 0 0) calc(var(--boot-open) + 4.55rem)
+        calc(var(--boot-open) + 6rem),
+      oklch(0.3 0.16 293.009) calc(var(--boot-open) + 6.05rem)
+        calc(var(--boot-open) + 6.8rem),
+      oklch(0 0 0) calc(var(--boot-open) + 6.85rem)
+    );
+    animation: boot-sequence-open 1250ms 1200ms forwards;
+  }
+
+  /* Both hits shake the intro and the page behind it together. */
+  .boot-shake {
+    animation: boot-shake 1250ms linear 1200ms;
+  }
+
+  html[data-boot-complete="true"] .boot-shake {
+    animation: none;
   }
 
   .boot-sequence__positioner {
     margin-block-start: 4rem;
   }
 
-  .boot-sequence__name-frame {
-    display: grid;
-  }
-
-  .boot-sequence__symbols,
+  /* 2.5 s in all, the first half glitch and the second half blast. The three
+     words tear, collapse into the middle word ("Hieu"), grow back one symbol at
+     a time and lock into the letters. Then the name hits: a hard ring bursts
+     out, is sucked back and explodes across the screen. The text never changes
+     size. Ted wants it heavy, "not pretty": no sparks, glows or flicker.
+     The focus is where "Hieu" sits from the middle of the name, in em, measured
+     from the font; the name is two lines until 54rem. */
   .boot-name {
-    grid-area: 1 / 1;
-  }
-
-  .boot-sequence__symbols {
+    --focus-x: -1.254em;
+    --focus-y: 0.475em;
     position: relative;
-    display: grid;
-    place-items: center;
+    display: block;
     color: oklch(0.811 0.111 293.571);
-    font-family: var(--font-ibm-plex-mono), monospace;
-    font-weight: 700;
-    text-shadow: 0 0 1.5rem oklch(0.702 0.183 293.541 / 0.45);
-  }
-
-  .boot-sequence__symbol {
-    position: absolute;
-    opacity: 0;
-    animation: boot-symbol-flash 90ms steps(1, end);
-  }
-
-  .boot-sequence__symbol:nth-child(2) {
-    animation-delay: 72ms;
-  }
-
-  .boot-sequence__symbol:nth-child(3) {
-    animation-delay: 144ms;
-  }
-
-  .boot-sequence__symbol:nth-child(4) {
-    animation-delay: 216ms;
-  }
-
-  .boot-sequence__symbol:nth-child(5) {
-    animation-delay: 288ms;
-  }
-
-  .boot-sequence__symbol:nth-child(6) {
-    animation-delay: 360ms;
-  }
-
-  .boot-sequence__symbol:nth-child(7) {
-    animation-delay: 432ms;
-  }
-
-  .boot-name {
-    color: oklch(0.811 0.111 293.571);
-    opacity: 0;
     text-align: center;
-    animation: boot-name-reveal 1ms steps(1, end) 510ms forwards;
+    animation: boot-name-centre 900ms both;
   }
 
+  .boot-name .hero-name__word:nth-child(2) {
+    --shortened: 1;
+  }
+
+  /* Gives the four symbols equal room. */
+  .boot-name .hero-name__word:nth-child(2) > :nth-child(1) {
+    --spread: -0.226em;
+  }
+
+  .boot-name .hero-name__word:nth-child(2) > :nth-child(2) {
+    --spread: -0.126em;
+  }
+
+  .boot-name .hero-name__word:nth-child(2) > :nth-child(3) {
+    --spread: 0.08em;
+  }
+
+  .boot-name .hero-name__word:nth-child(2) > :nth-child(4) {
+    --spread: 0.138em;
+  }
+
+  @media (width >= 54rem) {
+    .boot-name {
+      --focus-x: 0.163em;
+      --focus-y: 0em;
+    }
+  }
+
+  /* The 1ms switches use step-start: rounding can end them at 99.99...%, where
+     steps(1, end) never flips. */
   .boot-name__character {
     position: relative;
     color: transparent;
     animation:
-      boot-character-settle 1ms steps(1, end) var(--character-delay) forwards,
-      boot-character-land 264ms linear 1154ms forwards;
+      boot-character-lock 160ms steps(2, end) var(--character-delay) forwards,
+      boot-character-spread 900ms both,
+      boot-character-out 1ms step-start var(--character-out) forwards,
+      boot-character-in 1ms step-start var(--character-in) forwards;
   }
 
-  .boot-name__character::before {
+  /* The symbol, and a white copy of it that tears off in slices. The slices
+     share their timing, so they run straight across the whole line. */
+  .boot-name__character::before,
+  .boot-name__character::after {
     position: absolute;
     inset: 0;
     display: grid;
-    place-items: center;
-    color: oklch(0.811 0.111 293.571);
+    place-content: center;
     content: "{";
     font-family: var(--font-ibm-plex-mono), monospace;
-    opacity: 0;
-    text-shadow: 0 0 1.5rem oklch(0.702 0.183 293.541 / 0.45);
+  }
+
+  .boot-name__character::before {
+    color: oklch(0.811 0.111 293.571);
+    text-shadow:
+      -0.045em 0 oklch(0.541 0.281 293.009 / 0.8),
+      0.045em 0 oklch(1 0 0 / 0.3);
     animation:
-      boot-character-reveal 1ms steps(1, end) var(--character-start) forwards,
-      boot-character-cycle 220ms steps(1, end)
-      calc(var(--character-start) + var(--symbol-offset)) infinite
+      boot-character-cycle 220ms steps(1, end) var(--symbol-offset) infinite
       var(--symbol-direction),
-      boot-character-hide 1ms steps(1, end) var(--character-delay) forwards;
+      boot-character-hide 1ms step-start var(--character-delay) forwards;
+  }
+
+  .boot-name__character::after {
+    color: oklch(1 0 0);
+    animation:
+      boot-character-cycle 220ms steps(1, end) var(--symbol-offset) infinite
+      var(--symbol-direction),
+      boot-character-tear 300ms steps(1, end) infinite,
+      boot-character-hide 1ms step-start var(--character-delay) forwards,
+      boot-character-aftershock 1250ms steps(1, end) 1200ms forwards;
+  }
+
+  /* A blade: closes on the middle word, then slashes across on the hit. */
+  .boot-laser {
+    position: absolute;
+    top: calc(50% + var(--focus-y));
+    left: calc(50% + var(--focus-x));
+    width: 100vw;
+    height: 4px;
+    margin-inline-start: -50vw;
+    background: oklch(1 0 0);
+    opacity: 0;
+    animation:
+      boot-laser-in 170ms cubic-bezier(0.7, 0, 0.9, 0.4) 90ms,
+      boot-laser-out 220ms cubic-bezier(0.1, 0.8, 0.3, 1) 1180ms;
   }
 
   .hero-name--static {
-    animation: hero-static-name-settle 1s ease-out 1682ms both;
+    animation: hero-static-name-settle 200ms ease-out 2250ms both;
   }
 
   html[data-boot-complete="true"] .hero-name--static {
     animation: none;
-  }
-}
-
-@keyframes boot-symbol-flash {
-  0%,
-  90% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
   }
 }
 
@@ -345,38 +422,208 @@ html[data-boot-complete="true"] .boot-sequence {
   }
 }
 
-@keyframes boot-character-reveal {
-  to {
-    opacity: 1;
-  }
-}
-
+/* Not opacity: that can run a frame ahead of the letter's colour and leave a gap. */
 @keyframes boot-character-hide {
   to {
-    opacity: 0;
+    visibility: hidden;
   }
 }
 
-@keyframes boot-character-settle {
+@keyframes boot-character-lock {
+  from {
+    color: oklch(1 0 0);
+  }
+
   to {
     color: oklch(0.811 0.111 293.571);
-    text-shadow: 0 0 1.5rem oklch(0.702 0.183 293.541 / 0.45);
   }
 }
 
-@keyframes boot-name-reveal {
+/* The torn slices rip through the finished name again on both hits. */
+@keyframes boot-character-aftershock {
+  0%,
+  54% {
+    visibility: visible;
+  }
+
+  16%,
+  72%,
+  100% {
+    visibility: hidden;
+  }
+}
+
+/* Moves with left/right, not transform: 14 extra layers stutter the shockwave. */
+@keyframes boot-character-tear {
+  0% {
+    clip-path: inset(18% -1em 62% -1em);
+    left: -0.22em;
+    right: 0.22em;
+  }
+
+  17% {
+    clip-path: inset(58% -1em 28% -1em);
+    left: 0.3em;
+    right: -0.3em;
+  }
+
+  34% {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  50% {
+    clip-path: inset(38% -1em 50% -1em);
+    left: 0.16em;
+    right: -0.16em;
+  }
+
+  67% {
+    clip-path: inset(72% -1em 8% -1em);
+    left: -0.34em;
+    right: 0.34em;
+  }
+
+  84% {
+    clip-path: inset(100% 0 0 0);
+  }
+}
+
+@keyframes boot-laser-in {
+  from {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
   to {
     opacity: 1;
+    transform: scaleX(0.08);
   }
 }
 
-@keyframes boot-character-land {
+@keyframes boot-laser-out {
   from {
-    text-shadow: 0 0 1.5rem oklch(0.702 0.183 293.541 / 0.45);
+    opacity: 1;
+    transform: scale(0.08, 3);
   }
 
   to {
-    text-shadow: none;
+    opacity: 1;
+    transform: scale(1.4, 0);
+  }
+}
+
+/* Burst, suck back, explode. */
+@keyframes boot-sequence-open {
+  0% {
+    --boot-open: 0px;
+    animation-timing-function: cubic-bezier(0.05, 0.8, 0.2, 1);
+  }
+
+  32% {
+    --boot-open: 17vmax;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+
+  54% {
+    --boot-open: 7vmax;
+    animation-timing-function: cubic-bezier(0.15, 0.6, 0.4, 1);
+  }
+
+  99% {
+    visibility: visible;
+  }
+
+  to {
+    --boot-open: 75vmax;
+    visibility: hidden;
+  }
+}
+
+@keyframes boot-shake {
+  0%,
+  26%,
+  54% {
+    translate: 0 0;
+  }
+
+  3% {
+    translate: -12px 7px;
+  }
+
+  7% {
+    translate: 10px -6px;
+  }
+
+  12% {
+    translate: -6px -4px;
+  }
+
+  18% {
+    translate: 3px 2px;
+  }
+
+  57% {
+    translate: 20px -12px;
+  }
+
+  62% {
+    translate: -17px 10px;
+  }
+
+  68% {
+    translate: 11px 7px;
+  }
+
+  75% {
+    translate: -7px -4px;
+  }
+
+  84% {
+    translate: 3px 2px;
+  }
+
+  to {
+    translate: 0 0;
+  }
+}
+
+@keyframes boot-name-centre {
+  0%,
+  18%,
+  78%,
+  100% {
+    transform: none;
+  }
+
+  31%,
+  49% {
+    transform: translate(calc(var(--focus-x) * -1), calc(var(--focus-y) * -1));
+  }
+}
+
+@keyframes boot-character-spread {
+  0%,
+  18%,
+  78%,
+  100% {
+    transform: none;
+  }
+
+  31%,
+  49% {
+    transform: translateX(var(--spread, 0em));
+  }
+}
+
+@keyframes boot-character-out {
+  to {
+    opacity: var(--shortened, 0);
+  }
+}
+
+@keyframes boot-character-in {
+  to {
+    opacity: 1;
   }
 }
 
@@ -387,13 +634,6 @@ html[data-boot-complete="true"] .boot-sequence {
 
   to {
     color: var(--foreground);
-  }
-}
-
-@keyframes boot-sequence-exit {
-  to {
-    visibility: hidden;
-    opacity: 0;
   }
 }
 
@@ -434,5 +674,164 @@ html[data-boot-complete="true"] .boot-sequence {
   ::view-transition-group(.project-cover),
   ::view-transition-group(.project-title) {
     animation-duration: 0.001ms;
+  }
+}
+
+/* ------------------------------------------------- Exploded project drawings */
+
+/* Registered so the browser can ease it; the drawings inherit it. */
+@property --explode {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.project-figure {
+  overflow: visible;
+  transition: --explode 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.project-figure[data-instant="true"] {
+  transition: none;
+}
+
+/* Moves down as the parts rise, so the drawing stays centred. */
+.figure-stack {
+  transform: translateY(calc(30px + var(--explode) * (var(--height) - 30px)));
+}
+
+.figure-layer {
+  transform: translate(
+    calc(var(--explode) * var(--slide)),
+    calc(var(--explode) * var(--lift))
+  );
+  transition: opacity 250ms ease-out;
+}
+
+/* The travel guide page, scrolled in steps the way a reader would. */
+.figure-scroll {
+  animation: figure-scroll 18s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes figure-scroll {
+  0%,
+  10% {
+    transform: none;
+  }
+  20%,
+  34% {
+    transform: translateY(calc(var(--scroll) * 0.36));
+  }
+  44%,
+  58% {
+    transform: translateY(calc(var(--scroll) * 0.72));
+  }
+  68%,
+  84% {
+    transform: translateY(var(--scroll));
+  }
+}
+
+.figure-layer path {
+  stroke: oklch(0.86 0 0);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.figure-layer .fig-top {
+  fill: oklch(0.36 0 0);
+}
+
+.figure-layer .fig-left {
+  fill: oklch(0.25 0 0);
+}
+
+.figure-layer .fig-right,
+.figure-layer .fig-round {
+  fill: oklch(0.18 0 0);
+}
+
+.figure-layer .fig-deep {
+  fill: oklch(0.09 0 0);
+}
+
+.figure-layer .fig-a-top {
+  fill: oklch(0.7 0.19 293);
+}
+
+.figure-layer .fig-a-left {
+  fill: oklch(0.54 0.25 293);
+}
+
+.figure-layer .fig-a-right,
+.figure-layer .fig-a-round {
+  fill: oklch(0.43 0.21 293);
+}
+
+.figure-layer .fig-line {
+  fill: none;
+}
+
+.project-grid {
+  background-image:
+    linear-gradient(oklch(0.17 0 0) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(0.17 0 0) 1px, transparent 1px);
+  background-position: center;
+  background-size: 3rem 3rem;
+}
+
+html:has(.project-dialog[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.project-panel > * {
+  animation: project-panel-enter 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.project-panel > :nth-child(1) {
+  animation-delay: 260ms;
+}
+
+.project-panel > :nth-child(2) {
+  animation-delay: 310ms;
+}
+
+.project-panel > :nth-child(3) {
+  animation-delay: 360ms;
+}
+
+.project-panel > :nth-child(n + 4) {
+  animation-delay: 420ms;
+}
+
+.project-dialog .project-panel {
+  transition: opacity 180ms ease-out;
+}
+
+.project-dialog[data-open="false"] .project-panel {
+  opacity: 0;
+}
+
+@keyframes project-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-figure {
+    transition: none;
+  }
+
+  .figure-scroll {
+    animation: none;
+  }
+
+  .project-panel > * {
+    animation: none;
   }
 }

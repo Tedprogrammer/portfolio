@@ -10,10 +10,9 @@ const navLinkClassName =
 export function SiteHeader({ lang }: { lang: Locale }) {
   const { header, languageSwitch } = getDictionary(lang);
   const sections = [
-    { id: "about", label: header.about },
+    { id: "skills", label: header.skills },
     { id: "projects", label: header.projects },
     { id: "experience", label: header.experience },
-    { id: "skills", label: header.skills },
     { id: "contact", label: header.contact },
   ] as const;
 
@@ -26,18 +25,19 @@ export function SiteHeader({ lang }: { lang: Locale }) {
         {header.skipToContent}
       </a>
 
-      <header className="sticky top-0 z-50 border-b border-border/80 bg-background/90 backdrop-blur-md">
+      <header className="theme-black sticky top-0 z-50 border-b border-border bg-background">
         <nav
           aria-label={header.primaryNavigation}
-          className="mx-auto flex min-h-16 w-full max-w-5xl items-center justify-between gap-4 px-6 sm:px-10"
+          className="page-column flex min-h-16 items-center justify-between gap-4"
         >
+          {/* From lg up the name sits over the middle of the homepage photo. */}
           <SmoothScrollLink
-            className="flex min-h-11 shrink-0 items-center whitespace-nowrap text-base font-black tracking-tight text-foreground transition-colors hover:text-accent focus-visible:rounded-md"
+            className="lg:absolute lg:left-[calc(50%-var(--photo-offset)-var(--photo-size)/2)] lg:-translate-x-1/2 flex min-h-11 shrink-0 items-center whitespace-nowrap text-base font-black tracking-tight text-foreground transition-colors hover:text-accent focus-visible:rounded-md"
             href={localePath(lang, "/#top")}
           >
             Luong Hieu Trinh
           </SmoothScrollLink>
-          <div className="flex items-center text-xs font-bold sm:gap-3 sm:text-sm">
+          <div className="ms-auto flex items-center text-xs font-bold sm:gap-3 sm:text-sm">
             {sections.map((section) => (
               <SmoothScrollLink
                 className={navLinkClassName}

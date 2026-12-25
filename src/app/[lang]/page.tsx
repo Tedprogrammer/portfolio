@@ -1,23 +1,17 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
+import { Experience } from "@/components/experience";
 import { HomeBootController } from "@/components/home-boot-controller";
 import { HomeScrollMemory } from "@/components/home-scroll-memory";
 import { ProjectList } from "@/components/project-list";
 import { ResumePreviewDialog } from "@/components/resume-preview-dialog";
+import { SkillGraph } from "@/components/skill-graph";
 import { SmoothScrollLink } from "@/components/smooth-scroll-link";
-import { getDictionary, type SkillGroupKey } from "@/lib/dictionaries";
+import { getDictionary } from "@/lib/dictionaries";
 import { isLocale } from "@/lib/i18n";
+import { surgicalRobot } from "@/lib/project-figures";
 import { getAllProjects } from "@/lib/projects";
-
-// Copy lives in the dictionaries; this only sets the order and grid layout.
-const skillGroupLayout: Array<{ key: SkillGroupKey; gridClassName: string }> = [
-  { key: "design", gridClassName: "lg:col-span-2" },
-  { key: "manufacturing", gridClassName: "lg:col-span-2" },
-  { key: "electronics", gridClassName: "lg:col-span-2" },
-  { key: "programming", gridClassName: "lg:col-span-3" },
-  { key: "leadership", gridClassName: "lg:col-span-3" },
-];
 
 const contactLinks: Array<{
   label: "email" | "linkedin" | "github" | "phone";
@@ -76,6 +70,19 @@ const heroSymbolDirections = [
   "reverse",
 ];
 
+function ContactIcon({ label }: { label: keyof typeof contactIcons }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className="size-5"
+      fill="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <path d={contactIcons[label]} />
+    </svg>
+  );
+}
+
 function HeroNameCharacters({ animated = false }: { animated?: boolean }) {
   return (
     <span aria-hidden="true" className="hero-name__text">
@@ -84,6 +91,9 @@ function HeroNameCharacters({ animated = false }: { animated?: boolean }) {
           {Array.from(word.text).map((character, characterIndex) => {
             const index = word.startIndex + characterIndex;
             const revealStep = Math.floor(Math.abs(index - heroNameCenter));
+            // 0 to 9 for the ten symbols outside the middle word.
+            const growStep =
+              (revealStep - 3) * 2 + (index > heroNameCenter ? 1 : 0);
 
             return (
               <span
@@ -96,8 +106,12 @@ function HeroNameCharacters({ animated = false }: { animated?: boolean }) {
                 style={
                   animated
                     ? ({
-                        "--character-start": `${534 + revealStep * 48}ms`,
-                        "--character-delay": `${754 + revealStep * 48}ms`,
+                        // The ends go first. Then the line grows back slowly
+                        // from the middle word, one symbol at a time, left
+                        // and right in turn, and each turns into its letter.
+                        "--character-out": `${120 + (7 - revealStep) * 18}ms`,
+                        "--character-in": `${420 + growStep * 48}ms`,
+                        "--character-delay": `${960 + revealStep * 24}ms`,
                         "--symbol-offset": `${heroSymbolOffsets[index]}ms`,
                         "--symbol-direction": heroSymbolDirections[index],
                       } as CSSProperties)
@@ -114,101 +128,23 @@ function HeroNameCharacters({ animated = false }: { animated?: boolean }) {
   );
 }
 
-function SkillIcon({ name }: { name: SkillGroupKey }) {
-  if (name === "design") {
-    return (
-      <svg
-        aria-hidden="true"
-        className="size-6"
-        fill="none"
-        viewBox="0 0 24 24"
-      >
-        <path
-          d="m3 17 14-14 4 4L7 21H3v-4Z"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-        />
-        <path
-          d="m14 6 4 4M11 9l2 2M8 12l2 2"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeWidth="2"
-        />
-      </svg>
-    );
-  }
+// Puts the middle of the name at the middle of the screen: 50svh less the menu
+// bar (4rem), the eyebrow and its gap (2.5rem) and half the name's height, which
+// is two lines until 54rem (the side padding sees to that) and one line after.
+// The intro shares it.
+const heroPadding =
+  "px-4 pt-[max(8rem,calc(50svh-9.92rem))] sm:px-[calc(50vw-17rem)] sm:pt-[max(8rem,calc(50svh-11.63rem))] min-[54rem]:px-10 min-[54rem]:pt-[max(5rem,calc(50svh-9.07rem))]";
 
-  if (name === "manufacturing") {
-    return (
-      <svg
-        aria-hidden="true"
-        className="size-6"
-        fill="none"
-        viewBox="0 0 24 24"
-      >
-        <path
-          d="M14.5 6.5a4 4 0 0 0-5 5L3 18l3 3 6.5-6.5a4 4 0 0 0 5-5l-2.5 2.5-3-3 2.5-2.5Z"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-        />
-      </svg>
-    );
-  }
-
-  if (name === "electronics") {
-    return (
-      <svg
-        aria-hidden="true"
-        className="size-6"
-        fill="none"
-        viewBox="0 0 24 24"
-      >
-        <path
-          d="m13 2-8 12h7l-1 8 8-12h-7l1-8Z"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-        />
-      </svg>
-    );
-  }
-
-  if (name === "programming") {
-    return (
-      <svg
-        aria-hidden="true"
-        className="size-6"
-        fill="none"
-        viewBox="0 0 24 24"
-      >
-        <path
-          d="m8 9-4 3 4 3M16 9l4 3-4 3M14 5l-4 14"
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="2"
-        />
-      </svg>
-    );
-  }
-
-  return (
-    <svg aria-hidden="true" className="size-6" fill="none" viewBox="0 0 24 24">
-      <path
-        d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth="2"
-      />
-    </svg>
-  );
-}
+const contactIcons = {
+  email:
+    "M3 5h18a1 1 0 0 1 1 1v.6l-10 6.2L2 6.6V6a1 1 0 0 1 1-1Zm-1 4v9a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V9l-10 6.2L2 9Z",
+  linkedin:
+    "M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.8v1.54h.05c.53-.95 1.83-1.95 3.77-1.95 3.98 0 4.78 2.66 4.78 5.96V21h-4v-5.05c0-1.2-.02-2.75-1.68-2.75-1.68 0-1.94 1.3-1.94 2.66V21h-4V9.75Z",
+  github:
+    "M12 .3a12 12 0 0 0-3.79 23.4c.6.1.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6.02 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .32.21.69.82.57A12 12 0 0 0 12 .3Z",
+  phone:
+    "M6.6 2.5 9.5 3l1.2 4.6-2.2 1.9a13 13 0 0 0 6 6l1.9-2.2 4.6 1.2.5 2.9c.2 1.8-1 3.6-2.9 3.6A15.6 15.6 0 0 1 3 5.4c0-1.900 1.800-3.100 3.600-2.900Z",
+};
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -224,75 +160,76 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
     <>
       <HomeBootController />
       <HomeScrollMemory />
+      {/* The intro lands on the real name only while both share the same
+          padding, eyebrow height and name classes as the #top section. */}
       <div aria-hidden="true" className="boot-sequence">
-        <div className="boot-sequence__positioner mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-5xl items-center px-6 py-20 sm:px-10 sm:py-28">
+        <div className={`boot-sequence__positioner boot-shake ${heroPadding}`}>
           <div className="mx-auto max-w-3xl text-center">
-            <p className="invisible font-mono text-xs font-bold uppercase tracking-[0.2em]">
-              {t.hero.eyebrow}
-            </p>
-            <div className="boot-sequence__name-frame mt-6 max-w-3xl text-[3.6rem] font-black leading-[0.95] tracking-[-0.04em] text-balance sm:text-[5.4rem]">
-              <span className="boot-sequence__symbols">
-                <span className="boot-sequence__symbol">{"{ }"}</span>
-                <span className="boot-sequence__symbol">{"</>"}</span>
-                <span className="boot-sequence__symbol">λ</span>
-                <span className="boot-sequence__symbol">⌬</span>
-                <span className="boot-sequence__symbol">0x</span>
-                <span className="boot-sequence__symbol">#</span>
-                <span className="boot-sequence__symbol">⌁</span>
-              </span>
+            <div className="h-4" />
+            <div className="mt-6 max-w-3xl text-[3.6rem] font-black leading-[0.95] tracking-[-0.04em] text-balance sm:text-[5.4rem]">
               <span className="boot-name">
                 <HeroNameCharacters animated />
-              </span>
-            </div>
-            <p className="invisible mt-8 max-w-2xl text-lg leading-8 text-pretty sm:text-xl sm:leading-9">
-              {t.hero.intro}
-            </p>
-            <div className="invisible mt-10 flex flex-wrap justify-center gap-3">
-              <span className="inline-flex min-h-12 items-center justify-center rounded-full px-6 text-sm font-bold">
-                {t.resume.open}
-              </span>
-              <span className="inline-flex min-h-12 items-center justify-center rounded-full border px-6 text-sm font-bold">
-                {t.hero.exploreWork}
+                <span className="boot-laser" />
               </span>
             </div>
           </div>
         </div>
       </div>
-      <main id="main-content">
-        <div
+      {/* Hangs from the menu bar at the top right and stays there while the page
+          scrolls. It sits in front of #projects, and behind the text and
+          cards of the other sections (z-20) so they stay readable. It shrinks
+          on short windows to stay off the project drawings. The
+          earlier picture is still at /assets/robot.png (1536 x 1024). */}
+      <div
+        aria-hidden="true"
+        className="boot-shake pointer-events-none fixed end-[1.5vw] top-16 z-10 hidden w-[23vw] max-w-[min(34rem,max(14rem,80svh-20.6rem))] lg:block xl:w-[27vw]"
+      >
+        <svg
           aria-hidden="true"
-          className="pointer-events-none sticky top-[34px] z-[55] hidden h-0 lg:block"
+          className="figure-layer block h-auto w-full"
+          viewBox="-16 0 532 358"
         >
-          <div className="mr-[10px] ml-auto w-[clamp(18rem,28vw,30rem)] overflow-hidden rounded-bl-3xl">
-            <Image
-              alt=""
-              className="h-auto w-full"
-              height={1024}
-              sizes="(min-width: 1024px) 28vw, 0px"
-              src="/assets/robot.png"
-              width={1536}
-            />
-          </div>
-        </div>
-
+          {surgicalRobot.map(({ d, tone }, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing; shapes never move.
+            <path className={`fig-${tone}`} d={d} key={index} />
+          ))}
+        </svg>
+      </div>
+      <main id="main-content">
         <section
-          className="mx-auto flex min-h-[calc(100svh-4rem)] w-full max-w-5xl items-center px-6 py-20 sm:px-10 sm:py-28"
+          className={`theme-black scroll-mt-20 min-h-[calc(100svh-4rem)] bg-background pb-20 text-foreground ${heroPadding}`}
           id="top"
         >
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">
-              {t.hero.eyebrow}
-            </p>
+          <div className="boot-shake relative z-20 mx-auto max-w-3xl text-center">
+            {/* As tall as the intro's small line, and the text grows upwards out
+                of it, so the name stays where the intro lands. */}
+            <div className="relative h-4">
+              <p className="absolute inset-x-0 bottom-1.5 font-mono text-[0.8rem] font-bold uppercase tracking-[0.12em] text-accent sm:text-lg sm:tracking-[0.2em]">
+                {t.hero.eyebrow}
+              </p>
+            </div>
             <h1
               aria-label={heroName}
               className="hero-name--static mt-6 max-w-3xl text-[3.6rem] font-black leading-[0.95] tracking-[-0.04em] text-balance text-foreground sm:text-[5.4rem]"
             >
               <HeroNameCharacters />
             </h1>
-            <p className="mt-8 max-w-2xl text-lg leading-8 text-muted text-pretty sm:text-xl sm:leading-9">
+            <p className="mx-auto mt-8 max-w-2xl text-lg leading-8 text-muted text-pretty sm:text-xl sm:leading-9">
               {t.hero.intro}
             </p>
-            <div className="mt-10 flex flex-wrap justify-center gap-3">
+            {/* From lg up the photo leaves the flow and sits level with the name,
+                which stays centred for the intro. */}
+            <div className="mx-auto mt-10 lg:absolute lg:end-[calc(50%+var(--photo-offset))] lg:top-[5.1rem] lg:mt-0 lg:size-(--photo-size) lg:-translate-y-1/2">
+              <Image
+                alt={t.about.portraitAlt}
+                className="mx-auto size-52 rounded-full bg-white object-cover object-top lg:size-full"
+                height={1355}
+                sizes="20rem"
+                src="/assets/me.png"
+                width={1161}
+              />
+            </div>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
               <ResumePreviewDialog labels={t.resume} />
               <SmoothScrollLink
                 className="inline-flex min-h-12 items-center justify-center rounded-full border border-border px-6 text-sm font-bold text-foreground transition-[border-color,color,transform] hover:border-accent hover:text-accent active:scale-[0.96]"
@@ -301,161 +238,34 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 {t.hero.exploreWork}
               </SmoothScrollLink>
             </div>
-          </div>
-        </section>
-
-        <section
-          aria-labelledby="about-heading"
-          className="scroll-mt-24 bg-foreground text-background"
-          id="about"
-        >
-          <div className="mx-auto grid w-full max-w-5xl gap-12 px-6 py-24 sm:px-10 sm:py-32 lg:grid-cols-2 lg:gap-24">
-            <div>
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent-hover">
-                {t.about.eyebrow}
-              </p>
-              <h2
-                className="mt-4 text-3xl font-black tracking-tight sm:text-4xl"
-                id="about-heading"
-              >
-                {t.about.heading}
-              </h2>
-              <p className="mt-6 max-w-lg text-lg leading-8 text-background/70 text-pretty">
-                {t.about.body}
-              </p>
-            </div>
-
-            <div>
-              <div className="max-w-sm overflow-hidden rounded-2xl">
-                <Image
-                  alt={t.about.portraitAlt}
-                  className="h-auto w-full"
-                  height={1355}
-                  sizes="(min-width: 1024px) 26rem, (min-width: 640px) 24rem, calc(100vw - 3rem)"
-                  src="/assets/me.png"
-                  width={1161}
-                />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section
-          aria-labelledby="projects-heading"
-          className="scroll-mt-24 border-t border-border bg-surface"
-          id="projects"
-        >
-          <div className="mx-auto w-full max-w-5xl px-6 py-24 sm:px-10 sm:py-32">
-            <div className="mb-12">
-              <div>
-                <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">
-                  {t.projects.eyebrow}
-                </p>
-                <h2
-                  className="mt-4 text-3xl font-black tracking-tight text-foreground sm:text-4xl"
-                  id="projects-heading"
-                >
-                  {t.projects.heading}
-                </h2>
-              </div>
-            </div>
-            <ProjectList
-              emptyLabel={t.projects.empty}
-              lang={lang}
-              projects={projects}
-            />
-          </div>
-        </section>
-
-        <section
-          aria-labelledby="experience-heading"
-          className="scroll-mt-24"
-          id="experience"
-        >
-          <div className="mx-auto grid w-full max-w-5xl gap-14 px-6 py-24 sm:px-10 sm:py-32 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
-            <div className="lg:sticky lg:top-24 lg:self-start">
-              <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">
-                {t.experience.eyebrow}
-              </p>
-              <h2
-                className="mt-4 text-3xl font-black tracking-tight text-foreground sm:text-4xl"
-                id="experience-heading"
-              >
-                {t.experience.heading}
-              </h2>
-              <p className="mt-6 max-w-md leading-7 text-muted text-pretty">
-                {t.experience.intro}
-              </p>
-            </div>
-
-            <div className="space-y-12">
-              <article className="grid gap-3 border-s-2 border-accent ps-6 sm:grid-cols-[9rem_1fr] sm:gap-8">
-                <p className="font-mono text-sm text-subtle">
-                  {t.experience.education.label}
-                </p>
-                <div>
-                  <h3 className="text-xl font-black tracking-tight text-foreground">
-                    {t.experience.education.degree}
-                  </h3>
-                  <p className="mt-1 font-bold text-foreground">
-                    {t.experience.education.program}
-                  </p>
-                  <p className="mt-1 font-mono text-sm text-subtle">
-                    {t.experience.education.period}
-                  </p>
-                  <p className="mt-3 leading-7 text-muted text-pretty">
-                    {t.experience.education.summary}
-                  </p>
-                </div>
-              </article>
-              {t.experience.roles.map((role) => (
-                <article
-                  className="grid gap-3 border-s-2 border-border ps-6 sm:grid-cols-[9rem_1fr] sm:gap-8"
-                  key={`${role.organization}-${role.role}`}
-                >
-                  <div className="font-mono text-sm text-subtle">
-                    <p>{role.period}</p>
-                    <p className="mt-1">{role.location}</p>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-black tracking-tight text-foreground">
-                      {role.role}
-                    </h3>
-                    <p className="mt-1 font-bold text-foreground">
-                      {role.organization}
-                    </p>
-                    <p className="mt-3 leading-7 text-muted text-pretty">
-                      {role.summary}
-                    </p>
-                  </div>
-                </article>
+            <ul
+              aria-label={t.about.links}
+              className="mt-8 flex justify-center gap-3"
+            >
+              {contactLinks.map((link) => (
+                <li key={link.label}>
+                  <a
+                    className="flex size-11 items-center justify-center rounded-full border border-border text-accent transition-colors hover:border-accent-solid hover:bg-accent-solid hover:text-accent-foreground"
+                    href={link.href}
+                    title={t.contact.labels[link.label]}
+                  >
+                    <ContactIcon label={link.label} />
+                    <span className="sr-only">
+                      {t.contact.labels[link.label]}
+                    </span>
+                  </a>
+                </li>
               ))}
-              <article className="grid gap-3 border-s-2 border-border ps-6 sm:grid-cols-[9rem_1fr] sm:gap-8">
-                <p className="font-mono text-sm text-subtle">
-                  {t.experience.leadership.period}
-                </p>
-                <div>
-                  <h3 className="text-xl font-black tracking-tight text-foreground">
-                    {t.experience.leadership.role}
-                  </h3>
-                  <p className="mt-1 font-bold text-foreground">
-                    {t.experience.leadership.organization}
-                  </p>
-                  <p className="mt-3 leading-7 text-muted text-pretty">
-                    {t.experience.leadership.summary}
-                  </p>
-                </div>
-              </article>
-            </div>
+            </ul>
           </div>
         </section>
 
         <section
           aria-labelledby="skills-heading"
-          className="scroll-mt-24"
+          className="scroll-mt-16"
           id="skills"
         >
-          <div className="mx-auto w-full max-w-5xl px-6 py-24 sm:px-10 sm:py-32">
+          <div className="page-column relative z-20 py-24 sm:py-32">
             <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">
               {t.skills.eyebrow}
             </p>
@@ -465,46 +275,58 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             >
               {t.skills.heading}
             </h2>
-            <p className="mt-6 max-w-3xl text-lg leading-8 text-muted text-pretty">
-              {t.skills.intro}
-            </p>
-
-            <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-6">
-              {skillGroupLayout.map(({ key, gridClassName }) => (
-                <article
-                  className={`rounded-2xl border border-border bg-surface p-6 ${gridClassName}`}
-                  key={key}
-                >
-                  <div className="flex items-center gap-4">
-                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent-hover">
-                      <SkillIcon name={key} />
-                    </span>
-                    <h3 className="font-black tracking-tight text-foreground">
-                      {t.skills.groups[key].title}
-                    </h3>
-                  </div>
-                  <ul className="mt-7 flex flex-wrap gap-2">
-                    {t.skills.groups[key].skills.map((skill) => (
-                      <li
-                        className="rounded-full border border-accent/25 bg-accent/5 px-3.5 py-2 text-sm font-bold text-accent-hover transition-[background-color,border-color,box-shadow,transform] duration-150 ease-out hover:border-accent/50 hover:bg-accent/10 hover:shadow-sm motion-safe:hover:-translate-y-0.5"
-                        key={skill}
-                      >
-                        {skill}
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              ))}
+            <div className="mt-12">
+              <SkillGraph labels={t.skills} lang={lang} />
             </div>
           </div>
         </section>
 
         <section
+          aria-labelledby="projects-heading"
+          className="theme-black project-grid scroll-mt-16 bg-background text-foreground"
+          id="projects"
+        >
+          <div className="page-column relative py-24 sm:py-32">
+            <div className="mb-10">
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">
+                {t.projects.eyebrow}
+              </p>
+              <h2
+                className="mt-4 text-3xl font-black tracking-tight text-foreground sm:text-4xl"
+                id="projects-heading"
+              >
+                {t.projects.heading}
+              </h2>
+            </div>
+            <ProjectList labels={t.projects} lang={lang} projects={projects} />
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="experience-heading"
+          className="scroll-mt-24 border-t border-border"
+          id="experience"
+        >
+          <div className="page-column relative z-20 py-24 sm:py-32">
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">
+              {t.experience.eyebrow}
+            </p>
+            <h2
+              className="mt-4 text-3xl font-black tracking-tight text-foreground sm:text-4xl"
+              id="experience-heading"
+            >
+              {t.experience.heading}
+            </h2>
+            <Experience labels={t.experience} lang={lang} />
+          </div>
+        </section>
+
+        <section
           aria-labelledby="contact-heading"
-          className="scroll-mt-24 bg-surface"
+          className="scroll-mt-24 border-t border-border bg-surface"
           id="contact"
         >
-          <div className="mx-auto grid w-full max-w-5xl gap-12 px-6 py-24 sm:px-10 sm:py-32 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
+          <div className="page-column relative z-20 grid gap-12 py-24 sm:py-32 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
             <div>
               <p className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">
                 {t.contact.eyebrow}
@@ -521,18 +343,23 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             </div>
 
             <address className="not-italic">
-              <ul className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2">
+              <ul className="divide-y divide-border border-y border-border">
                 {contactLinks.map((link) => (
-                  <li className="bg-background" key={link.label}>
+                  <li key={link.label}>
                     <a
-                      className="group flex min-h-36 flex-col justify-between p-6 transition-colors hover:bg-surface-raised"
+                      className="group flex items-center gap-4 py-5 sm:gap-6"
                       href={link.href}
                     >
-                      <span className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-accent">
-                        {t.contact.labels[link.label]}
+                      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-foreground text-background transition-colors group-hover:bg-accent-solid group-hover:text-accent-foreground">
+                        <ContactIcon label={link.label} />
                       </span>
-                      <span className="mt-8 break-words font-bold text-foreground underline decoration-border underline-offset-4 transition-colors group-hover:decoration-accent">
-                        {link.value}
+                      <span className="min-w-0">
+                        <span className="block text-sm text-muted">
+                          {t.contact.labels[link.label]}
+                        </span>
+                        <span className="block wrap-anywhere text-base font-bold text-foreground transition-colors group-hover:text-accent sm:text-xl">
+                          {link.value}
+                        </span>
                       </span>
                     </a>
                   </li>

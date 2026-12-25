@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useLayoutEffect } from "react";
 import type { Dictionary } from "@/lib/dictionaries";
 import {
   type Locale,
@@ -11,6 +12,9 @@ import {
   stripLocale,
 } from "@/lib/i18n";
 
+// Called once the page is in the other language, to start the cross-fade.
+let showNewLanguage: (() => void) | undefined;
+
 export function LanguageSwitch({
   current,
   labels,
@@ -18,6 +22,14 @@ export function LanguageSwitch({
   current: Locale;
   labels: Dictionary["languageSwitch"];
 }) {
+  const router = useRouter();
+
+  // Switching replaces the whole page, so this runs again in the new language.
+  useLayoutEffect(() => {
+    showNewLanguage?.();
+    showNewLanguage = undefined;
+  }, []);
+
   const pathname = stripLocale(usePathname() ?? "/");
 
   return (
@@ -45,6 +57,29 @@ export function LanguageSwitch({
               // biome-ignore lint/suspicious/noDocumentCookie: a plain cookie the proxy can read is all this needs.
               document.cookie = `${localeCookie}=${locale}; path=/; max-age=31536000; samesite=lax`;
             }}
+            // React's <ViewTransition> cannot fade a change of <html>, so this
+            // uses the browser's own cross-fade. Without it, the link just works.
+            onNavigate={(event) => {
+              if (
+                isCurrent ||
+                !("startViewTransition" in document) ||
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches
+              ) {
+                return;
+              }
+
+              event.preventDefault();
+              document.startViewTransition(
+                () =>
+                  new Promise<void>((resolve) => {
+                    showNewLanguage = resolve;
+                    router.push(localePath(locale, pathname), {
+                      scroll: false,
+                    });
+                  }),
+              );
+            }}
+            scroll={false}
           >
             {labels[locale].short}
           </Link>

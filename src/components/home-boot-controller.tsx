@@ -3,7 +3,11 @@
 import { useLayoutEffect, useRef } from "react";
 import { isReturningToHome } from "@/components/home-scroll-memory";
 
-const bootSequenceDuration = 2682;
+const bootSequenceDuration = 2500;
+
+// Survives client navigations but not a reload. Switching language replaces the
+// <html> attributes, so the data attributes below cannot remember this alone.
+let introStarted = false;
 
 export function HomeBootController() {
   const ownsBootSequence = useRef(false);
@@ -20,6 +24,12 @@ export function HomeBootController() {
       return;
     }
 
+    if (introStarted && !ownsBootSequence.current) {
+      root.dataset.bootComplete = "true";
+      return;
+    }
+
+    introStarted = true;
     root.dataset.bootStarted = "true";
     ownsBootSequence.current = true;
 
